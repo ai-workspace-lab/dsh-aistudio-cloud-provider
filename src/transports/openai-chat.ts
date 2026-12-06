@@ -7,6 +7,7 @@ import {
 } from '@deepseek-ai/dsh-llm'
 
 import { classifyStreamError } from '../errors.ts'
+import { rememberToolCallExtraContent } from '../thought-signatures.ts'
 import { sseData } from './sse.ts'
 import { uniqueToolCallId } from './tool-call-id.ts'
 
@@ -15,6 +16,7 @@ interface ChatToolCallDelta {
   id?: string
   type?: string
   function?: { name?: string; arguments?: string }
+  extra_content?: Record<string, unknown>
 }
 
 interface ChatDelta {
@@ -85,7 +87,7 @@ export async function* parseChatStream(
   signal: AbortSignal | undefined,
 ): AsyncIterable<StreamChunk> {
   if (response.body === null) {
-    throw new LlmError('NVIDIA NIM returned an empty response body', 'EMPTY_RESPONSE')
+    throw new LlmError('Google AI Studio returned an empty response body', 'EMPTY_RESPONSE')
   }
 
   const contentType = response.headers.get('content-type') ?? ''
@@ -105,6 +107,7 @@ export async function* parseChatStream(
     name: string
     args: string
     started: boolean
+    extraContent?: Record<string, unknown>
   }>()
   let finishReason: string | undefined
   let usage: TokenUsage | undefined
@@ -120,7 +123,7 @@ export async function* parseChatStream(
     try {
       chunk = JSON.parse(data) as ChatChunk
     } catch (error) {
-      throw new LlmError('NVIDIA NIM sent an invalid SSE event', 'PROVIDER_HTTP_ERROR', { cause: error })
+      throw new LlmError('Google AI Studio sent an invalid SSE event', 'PROVIDER_HTTP_ERROR', { cause: error })
     }
     const streamError = classifyStreamError(chunk)
     if (streamError !== undefined) throw streamError
@@ -166,6 +169,12 @@ export async function* parseChatStream(
           toolCalls.set(key, entry)
         }
         if (typeof toolCall.id === 'string' && toolCall.id.trim() !== '') entry.id = ToolCallId(toolCall.id.trim())
+        if (toolCall.extra_content !== undefined) {
+          entry.extraContent = toolCall.extra_content
+        }
+        if (entry.extraContent !== undefined) {
+          rememberToolCallExtraContent(String(entry.id), entry.extraContent)
+        }
         if (toolCall.function?.name !== undefined && toolCall.function.name !== '') {
           entry.name = toolCall.function.name
         }
@@ -193,10 +202,10 @@ export async function* parseChatStream(
   }
 
   if (!sawContent) {
-    throw new LlmError('NVIDIA NIM completed the request without content', 'EMPTY_RESPONSE')
+    throw new LlmError('Google AI Studio completed the request without content', 'EMPTY_RESPONSE')
   }
   if (!terminated) {
-    throw new LlmError('NVIDIA NIM stream ended before [DONE] or finish_reason', 'TRANSPORT')
+    throw new LlmError('Google AI Studio stream ended before [DONE] or finish_reason', 'TRANSPORT')
   }
 
   if (textIndex !== undefined) {
@@ -207,6 +216,9 @@ export async function* parseChatStream(
   }
   for (const entry of toolCalls.values()) {
     if (!entry.started) continue
+    if (entry.extraContent !== undefined) {
+      rememberToolCallExtraContent(String(entry.id), entry.extraContent)
+    }
     yield {
       type: 'block-end',
       index: entry.dshIndex,
@@ -250,6 +262,9 @@ async function* parseCompletion(chunk: ChatChunk): AsyncIterable<StreamChunk> {
     const id = uniqueToolCallId(call.id)
     const name = call.function?.name ?? ''
     const args = call.function?.arguments ?? '{}'
+    if (call.extra_content !== undefined) {
+      rememberToolCallExtraContent(String(id), call.extra_content)
+    }
     yield { type: 'block-start', index, blockType: 'tool-call' }
     yield { type: 'tool-call-delta', index, id, ...(name === '' ? {} : { name }), argumentsDelta: args }
     yield { type: 'block-end', index, block: { type: 'tool-call', id, name, arguments: args } }
@@ -257,7 +272,7 @@ async function* parseCompletion(chunk: ChatChunk): AsyncIterable<StreamChunk> {
     sawContent = true
   }
   if (chunk.usage !== undefined && chunk.usage !== null) yield { type: 'usage', usage: mapUsage(chunk.usage) }
-  if (!sawContent) throw new LlmError('NVIDIA NIM completed the request without content', 'EMPTY_RESPONSE')
+  if (!sawContent) throw new LlmError('Google AI Studio completed the request without content', 'EMPTY_RESPONSE')
   yield {
     type: 'finish',
     reason: finishReasonOf(choice?.finish_reason, (message?.tool_calls?.length ?? 0) > 0),

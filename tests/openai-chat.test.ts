@@ -4,6 +4,8 @@ import test from 'node:test'
 import type { StreamChunk } from '@deepseek-ai/dsh-llm'
 
 import { parseChatStream } from '../src/transports/openai-chat.ts'
+import { buildChatMessages } from '../src/messages.ts'
+import { clearThoughtSignatures } from '../src/thought-signatures.ts'
 
 function responseOf(events: string[]): Response {
   return new Response(events.map((event) => `data: ${event}\n\n`).join(''), {
@@ -132,4 +134,54 @@ test('openai-chat stream preserves upstream tool_call id and treats empty string
   const deltaEmpty = emptyString.find((c) => c.type === 'tool-call-delta') as { id: string } | undefined
   assert.match(String(deltaEmpty?.id), /^call_[0-9a-f-]{36}$/)
   assert.notEqual(deltaEmpty?.id, '')
+})
+
+test('preserves and replays Google thought_signature extra_content on multi-turn tool calls', async () => {
+  clearThoughtSignatures()
+  const sig = 'ErwCCrkCAVjVB3testSignature=='
+  await collect([
+    JSON.stringify({
+      choices: [{
+        delta: {
+          role: 'assistant',
+          tool_calls: [{
+            index: 0,
+            id: 'call_sig_1',
+            type: 'function',
+            function: { name: 'run_code', arguments: '{"cmd":"ls"}' },
+            extra_content: { google: { thought_signature: sig } },
+          }],
+        },
+      }],
+    }),
+    '{"choices":[{"delta":{},"finish_reason":"tool_calls"}]}',
+    '[DONE]',
+  ])
+
+  const messages = buildChatMessages({
+    provider: 'google-aistudio',
+    model: 'gemini-4-hydrogen',
+    messages: [
+      { role: 'user', content: [{ type: 'text', text: 'list files' }] },
+      {
+        role: 'assistant',
+        content: [{
+          type: 'tool-call',
+          id: 'call_sig_1',
+          name: 'run_code',
+          arguments: '{"cmd":"ls"}',
+        }],
+      },
+      {
+        role: 'tool',
+        toolCallId: 'call_sig_1',
+        content: [{ type: 'text', text: 'file1.txt' }],
+      },
+    ] as never,
+  })
+
+  const assistant = messages.find((m) => m.role === 'assistant')
+  assert.deepEqual(assistant?.tool_calls?.[0]?.extra_content, {
+    google: { thought_signature: sig },
+  })
 })

@@ -9,6 +9,7 @@ import { effectiveMaxTokens } from './catalog.ts'
 import type { ResolvedConfig } from './config.ts'
 import { filePlaceholder } from './files.ts'
 import { offloadPlaceholder, type ImageMap } from './images.ts'
+import { getToolCallExtraContent } from './thought-signatures.ts'
 import { normalizeToolParameters } from './tool-schema.ts'
 
 export interface NativeToolCall {
@@ -31,6 +32,7 @@ export interface OpenAIToolCall {
   id: string
   type: 'function'
   function: { name: string; arguments: string }
+  extra_content?: Record<string, unknown>
 }
 
 export interface OpenAIMessage {
@@ -259,10 +261,12 @@ export function buildChatMessages(options: GenerateOptions, images?: ImageMap): 
         const calls: OpenAIToolCall[] = []
         for (const block of message.content) {
           if (block.type !== 'tool-call') continue
+          const extra = getToolCallExtraContent(String(block.id))
           calls.push({
             id: block.id,
             type: 'function',
             function: { name: block.name, arguments: block.arguments },
+            ...(extra === undefined ? {} : { extra_content: extra }),
           })
         }
         const text = textOnly(message.content)
