@@ -50,7 +50,7 @@ export function apply(ctx: Context): void {
   ctx.slots.inject('settings.section', () => slots.register({
     name: 'settings.section',
     id: 'aistudio',
-    order: 20,
+    order: 21,
     label: () => t('nav'),
     locale: NS,
   }, OllamaCloudSettingsPage))
