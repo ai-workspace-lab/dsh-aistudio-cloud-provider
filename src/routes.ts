@@ -589,7 +589,8 @@ export function applyRoutes(ctx: Context, web: WebServer, deps: RouteDeps): void
   route('/dsh-aistudio/status', async (req, res) => {
     if (!readOnly(req, res)) return
     try {
-      json(res, 200, await probeServiceCached(deps.config(), fetch))
+      const apiKey = await deps.pool.resolve(PROVIDER).then((entry) => entry.key).catch(() => undefined)
+      json(res, 200, await probeServiceCached(deps.config(), fetch, Date.now, apiKey))
     } catch (error) {
       json(res, 200, {
         ok: false,
@@ -821,7 +822,7 @@ export function applyRoutes(ctx: Context, web: WebServer, deps: RouteDeps): void
         json(res, 400, { error: error instanceof Error ? error.message : 'invalid body' })
         return
       }
-      const model = typeof body.model === 'string' && body.model !== '' ? body.model : 'gpt-oss:120b'
+      const model = typeof body.model === 'string' && body.model !== '' ? body.model : 'gemini-flash-lite-latest'
       const started = Date.now()
       const controller = new AbortController()
       const timer = setTimeout(() => controller.abort(), 60_000)

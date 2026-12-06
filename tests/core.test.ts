@@ -292,8 +292,8 @@ test('tool results carry the tool name back to the native API', () => {
 
 test('OpenAI body uses reasoning_effort and max_tokens', () => {
   const options: GenerateOptions = {
-    provider: 'ollama-cloud',
-    model: 'gpt-oss:120b',
+    provider: 'google-aistudio',
+    model: 'gemini-4-hydrogen',
     messages: [{ role: 'user', content: [{ type: 'text', text: 'hi' }] }],
     reasoningEffort: 'off' as never,
     maxTokens: 64,
@@ -302,6 +302,20 @@ test('OpenAI body uses reasoning_effort and max_tokens', () => {
   assert.equal(body.reasoning_effort, 'none')
   assert.equal(body.max_tokens, 64)
   assert.deepEqual(body.stream_options, { include_usage: true })
+
+  const gemmaBody = buildChatBody(
+    { ...options, model: 'gemma-4-26b-a4b-it' },
+    effectiveModel('gemma-4-26b-a4b-it', config),
+    config,
+  ) as Record<string, unknown>
+  assert.equal('reasoning_effort' in gemmaBody, false)
+
+  const flashLiteBody = buildChatBody(
+    { ...options, model: 'gemini-flash-lite-latest' },
+    effectiveModel('gemini-flash-lite-latest', config),
+    config,
+  ) as Record<string, unknown>
+  assert.equal('reasoning_effort' in flashLiteBody, false)
 })
 
 test('generation defaults merge into native and OpenAI bodies with request precedence', () => {
@@ -450,14 +464,14 @@ test('per-model overrides win over manual entries and can disable a model', () =
 })
 
 test('pricing resolves exact ids and free models', () => {
-  assert.equal(priceFor('gemini-2.5-flash').input, 0.3)
-  assert.equal(priceFor('gemini-2.5-pro').priced, true)
+  assert.equal(priceFor('gemini-4-hydrogen').input, 0.3)
+  assert.equal(priceFor('gemini-4-neon').priced, true)
   assert.equal(priceFor('unknown-model').priced, false)
   assert.equal(priceFor('gemma-4-31b-it').free, true)
 
   const weekend = Date.UTC(2026, 9, 17, 10, 0, 0)
   const offPeak = estimateCost({
-    model: 'gemini-2.5-flash',
+    model: 'gemini-4-hydrogen',
     inputTokens: 1_000_000,
     outputTokens: 0,
     at: weekend,
@@ -465,7 +479,7 @@ test('pricing resolves exact ids and free models', () => {
   assert.equal(offPeak.offPeak, false)
   assert.ok(Math.abs(offPeak.usd - 0.3) < 1e-9)
   const peak = estimateCost({
-    model: 'gemini-2.5-flash',
+    model: 'gemini-4-hydrogen',
     inputTokens: 1_000_000,
     outputTokens: 0,
     at: Date.UTC(2026, 9, 14, 14, 0, 0),
@@ -477,21 +491,21 @@ test('pricing resolves exact ids and free models', () => {
 test('per-field price overrides win in peak and off-peak estimates', () => {
   const weekend = Date.UTC(2026, 9, 17, 10, 0, 0)
   const overriddenInput = estimateCost({
-    model: 'gemini-2.5-flash',
+    model: 'gemini-4-hydrogen',
     inputTokens: 1_000_000,
     outputTokens: 0,
     at: weekend,
-    priceOverrides: { 'gemini-2.5-flash': { input: 999 } },
+    priceOverrides: { 'gemini-4-hydrogen': { input: 999 } },
   })
   assert.equal(overriddenInput.offPeak, false)
   assert.equal(overriddenInput.usd, 999)
 
   const overriddenOutput = estimateCost({
-    model: 'gemini-2.5-flash',
+    model: 'gemini-4-hydrogen',
     inputTokens: 0,
     outputTokens: 1_000_000,
     at: weekend,
-    priceOverrides: { 'gemini-2.5-flash': { output: 999 } },
+    priceOverrides: { 'gemini-4-hydrogen': { output: 999 } },
   })
   assert.equal(overriddenOutput.usd, 999)
 })

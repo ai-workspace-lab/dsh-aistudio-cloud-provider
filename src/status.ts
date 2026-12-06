@@ -13,13 +13,13 @@ export interface ServiceStatus {
 const PROBE_TIMEOUT_MS = 5_000
 
 /**
- * Probe the public NVIDIA NIM models endpoint. This request carries no key and
- * does not consume quota; it only answers whether the configured API base is
- * reachable from this host.
+ * Probe the Google AI Studio models endpoint. When an API key is provided, it
+ * sends Authorization: Bearer so endpoints requiring auth return 200 instead of 404.
  */
 export async function probeService(
   config: ResolvedConfig,
   fetchImpl: typeof fetch = fetch,
+  apiKey?: string,
 ): Promise<ServiceStatus> {
   const started = Date.now()
   const controller = new AbortController()
@@ -28,7 +28,10 @@ export async function probeService(
     const response = await fetchImpl(modelsUrlFor(config), {
       method: 'GET',
       signal: controller.signal,
-      headers: { accept: 'application/json' },
+      headers: {
+        accept: 'application/json',
+        ...(apiKey !== undefined && apiKey !== '' ? { authorization: `Bearer ${apiKey}` } : {}),
+      },
     })
     const latencyMs = Date.now() - started
     return {
@@ -65,13 +68,15 @@ export async function probeServiceCached(
   config: ResolvedConfig,
   fetchImpl: typeof fetch = fetch,
   now: () => number = Date.now,
+  apiKey?: string,
 ): Promise<ServiceStatus> {
-  const key = modelsUrlFor(config)
+  const hasKey = apiKey !== undefined && apiKey !== ''
+  const key = `${modelsUrlFor(config)}${hasKey ? ':auth' : ''}`
   const at = now()
   if (cached !== undefined && cached.key === key && at - cached.at < STATUS_CACHE_MS) {
     return cached.value
   }
-  const value = await probeService(config, fetchImpl)
+  const value = await probeService(config, fetchImpl, apiKey)
   cached = { key, at, value }
   return value
 }

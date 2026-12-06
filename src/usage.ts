@@ -315,6 +315,8 @@ export function createUsageReader(
   }
 
   const reader = async (range: UsageRange, explicitKey?: string): Promise<UsageResult | undefined> => {
+    const current = config()
+    if (current.usageUrl === '' && current.balanceUrl === '') return undefined
     const key = await keyFor(explicitKey)
     if (key === undefined) return { error: 'no credential', checkedAt: Date.now() }
     const cacheKey = `${fingerprint(key)}:report:${range}`

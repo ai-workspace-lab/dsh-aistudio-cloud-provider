@@ -113,7 +113,7 @@ test('matrix routing rotates across accounts with different quotas and respects 
     const runOnce = async () => {
       for await (const _chunk of adapter.stream({
         provider: PROVIDER,
-        model: 'gemini-2.5-flash',
+        model: 'gemini-4-hydrogen',
         messages: [{ role: 'user', content: [{ type: 'text', text: 'hi' }] }],
       })) {
         // drain

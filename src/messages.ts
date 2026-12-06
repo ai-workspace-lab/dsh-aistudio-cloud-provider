@@ -298,9 +298,16 @@ export function buildChatBody(
   const tools = buildTools(options.tools)
   const maxTokens = options.maxTokens ?? effectiveMaxTokens(model, config)
   const effort = options.reasoningEffort === undefined ? undefined : String(options.reasoningEffort)
-  const reasoning = effort === undefined || effort === ''
-    ? undefined
-    : effort === 'off' ? 'none' : effort
+  let reasoning: string | undefined
+  if (model.reasoning.length > 0 && effort !== undefined && effort !== '') {
+    if (effort === 'off' || effort === 'none') {
+      if (model.reasoning.includes('off') || model.reasoning.includes('none')) {
+        reasoning = 'none'
+      }
+    } else {
+      reasoning = effort
+    }
+  }
   const temperature = options.temperature ?? config.temperature
   const stop = options.stop ?? config.stop
 

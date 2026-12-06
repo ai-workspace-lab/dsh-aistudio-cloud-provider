@@ -589,6 +589,12 @@ export function OllamaCloudSettingsPage(props: {
         {worst >= 95 ? <div className="ocl-error">{t('quotaExhausted')}</div> : null}
         {worst >= 80 && worst < 95 ? <div className="ocl-notice">{t('quotaWarning')}</div> : null}
         <UsageBars bars={bars} t={t} />
+        {report === undefined ? (
+          <QuotaUsageBadges
+            usage={activeAccount?.quotaUsage ?? state.accounts[0]?.quotaUsage}
+            t={t}
+          />
+        ) : null}
         {rows.length === 0 ? null : (
           <div className="ocl-table-scroll">
             <table className="ocl-table">

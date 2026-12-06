@@ -16,11 +16,11 @@ test('persists a valid snapshot, rejects another endpoint and recovers from corr
   const previous = process.env.DSH_HOME
   process.env.DSH_HOME = home
   try {
-    const meta = GENERATED_MODELS['gemini-2.5-flash']
+    const meta = GENERATED_MODELS['gemini-4-hydrogen']
     assert.ok(meta !== undefined)
-    await saveCatalogSnapshot(base, ['gemini-2.5-flash'], { 'gemini-2.5-flash': meta })
+    await saveCatalogSnapshot(base, ['gemini-4-hydrogen'], { 'gemini-4-hydrogen': meta })
     const snapshot = await loadCatalogSnapshot(base)
-    assert.deepEqual(snapshot?.ids, ['gemini-2.5-flash'])
+    assert.deepEqual(snapshot?.ids, ['gemini-4-hydrogen'])
     assert.equal(await loadCatalogSnapshot('https://other.example'), undefined)
 
     const path = catalogCachePath()
@@ -28,7 +28,7 @@ test('persists a valid snapshot, rejects another endpoint and recovers from corr
     await writeFile(path, '{not json', 'utf8')
     assert.equal(await loadCatalogSnapshot(base), undefined)
 
-    await saveCatalogSnapshot(base, ['gemini-2.5-flash'], { 'gemini-2.5-flash': meta })
+    await saveCatalogSnapshot(base, ['gemini-4-hydrogen'], { 'gemini-4-hydrogen': meta })
     clearCatalogSnapshot()
     assert.equal(await loadCatalogSnapshot(base), undefined)
     assert.equal(await readFile(path, 'utf8').then(() => true).catch(() => false), false)
