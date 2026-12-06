@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 
-import { TIER_QUOTA_PRESETS } from '../config.ts'
+import { TIER_QUOTA_PRESETS } from '../quota-presets.ts'
 import { quotaBars, windowRows, worstUsedPercent } from '../quota-model.ts'
 import {
   clearKey,
