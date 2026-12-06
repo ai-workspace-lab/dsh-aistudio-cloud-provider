@@ -453,7 +453,7 @@ test('pricing resolves exact ids and free models', () => {
   assert.equal(priceFor('gemini-2.5-flash').input, 0.3)
   assert.equal(priceFor('gemini-2.5-pro').priced, true)
   assert.equal(priceFor('unknown-model').priced, false)
-  assert.equal(priceFor('gemma-3-27b-it').free, true)
+  assert.equal(priceFor('gemma-4-31b-it').free, true)
 
   const weekend = Date.UTC(2026, 9, 17, 10, 0, 0)
   const offPeak = estimateCost({
