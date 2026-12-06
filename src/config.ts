@@ -2,6 +2,7 @@ import z from '@deepseek-ai/schemastery'
 
 import { endpointOr } from './endpoints.ts'
 import {
+  DEFAULT_MONTHLY_USD_QUOTA,
   TIER_QUOTA_PRESETS,
   type AccountQuotaConfig,
   type AccountTier,
@@ -239,8 +240,8 @@ export const Config: z<Config> = z.object({
       rpd: z.number().min(0).max(100_000_000).step(1),
       tpm: z.number().min(0).max(1_000_000_000).step(1),
       tpd: z.number().min(0).max(100_000_000_000).step(1),
-      monthlyUsd: z.number().min(0).max(1_000_000),
-    }),
+      monthlyUsd: z.number().min(0).max(1_000_000).default(DEFAULT_MONTHLY_USD_QUOTA),
+    }).default({ monthlyUsd: DEFAULT_MONTHLY_USD_QUOTA }),
   })).default([])),
   defaultAccountEnabled: markVolatile(z.boolean().default(true)),
   defaultAccountTier: markVolatile(z.union(['free', 'tier1', 'tier2', 'tier3', 'custom']).default('custom')),
@@ -250,8 +251,8 @@ export const Config: z<Config> = z.object({
     rpd: z.number().min(0).max(100_000_000).step(1),
     tpm: z.number().min(0).max(1_000_000_000).step(1),
     tpd: z.number().min(0).max(100_000_000_000).step(1),
-    monthlyUsd: z.number().min(0).max(1_000_000),
-  }).default({})),
+    monthlyUsd: z.number().min(0).max(1_000_000).default(DEFAULT_MONTHLY_USD_QUOTA),
+  }).default({ monthlyUsd: DEFAULT_MONTHLY_USD_QUOTA })),
   modelAccountRules: markVolatile(z.array(z.object({
     pattern: z.string(),
     account: z.string(),
@@ -520,7 +521,9 @@ function cleanAccountList(value: unknown): AccountConfig[] {
     const label = typeof raw.label === 'string' ? raw.label.trim() : undefined
     const apiKeyEnv = typeof raw.apiKeyEnv === 'string' ? raw.apiKeyEnv.trim() : undefined
     const apiKey = typeof raw.apiKey === 'string' ? raw.apiKey.trim() : undefined
-    const quota = cleanQuotaConfig(raw.quota)
+    const quota = raw.quota === undefined
+      ? { monthlyUsd: DEFAULT_MONTHLY_USD_QUOTA }
+      : cleanQuotaConfig(raw.quota)
     out.push({
       ...(label === undefined ? {} : { label }),
       ...(apiKeyEnv === undefined ? {} : { apiKeyEnv }),
@@ -655,7 +658,9 @@ export function resolveConfig(config: Config): ResolvedConfig {
     defaultAccountEnabled: config.defaultAccountEnabled !== false,
     defaultAccountTier: cleanTier(config.defaultAccountTier),
     defaultAccountPriority: nonNegInt(config.defaultAccountPriority, 0),
-    defaultAccountQuota: cleanQuotaConfig(config.defaultAccountQuota),
+    defaultAccountQuota: config.defaultAccountQuota === undefined
+      ? { monthlyUsd: DEFAULT_MONTHLY_USD_QUOTA }
+      : cleanQuotaConfig(config.defaultAccountQuota),
     modelAccountRules: ruleList(config.modelAccountRules),
     stickySession: config.stickySession !== false,
     activeAccount: typeof config.activeAccount === 'string' ? config.activeAccount : '',

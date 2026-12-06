@@ -141,3 +141,17 @@ test('matrix routing rotates across accounts with different quotas and respects 
     await rm(dir, { recursive: true, force: true })
   }
 })
+
+test('accounts default to $10 monthlyUsd quota and allow per-account customization', () => {
+  const defaults = resolveConfig({
+    accounts: [
+      { label: 'acc-default', apiKeyEnv: 'GEMINI_API_KEY_2' },
+      { label: 'acc-custom', apiKeyEnv: 'GEMINI_API_KEY_3', quota: { monthlyUsd: 68 } },
+      { label: 'acc-unlimited', apiKeyEnv: 'GEMINI_API_KEY_4', quota: { monthlyUsd: 0 } },
+    ],
+  })
+  assert.deepEqual(defaults.defaultAccountQuota, { monthlyUsd: 10 })
+  assert.deepEqual(defaults.accounts[0]?.quota, { monthlyUsd: 10 })
+  assert.deepEqual(defaults.accounts[1]?.quota, { monthlyUsd: 68 })
+  assert.deepEqual(defaults.accounts[2]?.quota, { monthlyUsd: 0 })
+})

@@ -785,7 +785,7 @@ export function OllamaCloudSettingsPage(props: {
                   enabled: true,
                   tier: 'free',
                   priority: String(draft.accounts.length + 1),
-                  quota: tierPresetDraft('free') ?? { rpm: '15', rpd: '250', tpm: '250000', tpd: '', monthlyUsd: '' },
+                  quota: tierPresetDraft('free') ?? { rpm: '15', rpd: '250', tpm: '250000', tpd: '', monthlyUsd: '10' },
                 }],
               })
             }}

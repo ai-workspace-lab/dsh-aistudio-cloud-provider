@@ -63,7 +63,7 @@ export function cleanAccounts(value: unknown): CleanAccount[] {
       enabled: record.enabled !== false,
       tier: cleanAccountTier(record.tier),
       priority,
-      quota: cleanAccountQuota(record.quota),
+      quota: record.quota === undefined ? { monthlyUsd: 10 } : cleanAccountQuota(record.quota),
     })
   }
   return out

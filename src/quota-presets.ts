@@ -13,9 +13,11 @@ export interface AccountQuotaConfig {
   monthlyUsd?: number
 }
 
+export const DEFAULT_MONTHLY_USD_QUOTA = 10
+
 export const TIER_QUOTA_PRESETS: Readonly<Record<Exclude<AccountTier, 'custom'>, Required<AccountQuotaConfig>>> = {
-  free: { rpm: 15, rpd: 250, tpm: 250_000, tpd: 0, monthlyUsd: 0 },
-  tier1: { rpm: 300, rpd: 0, tpm: 1_000_000, tpd: 0, monthlyUsd: 0 },
-  tier2: { rpm: 1_000, rpd: 0, tpm: 2_000_000, tpd: 0, monthlyUsd: 0 },
-  tier3: { rpm: 2_000, rpd: 0, tpm: 4_000_000, tpd: 0, monthlyUsd: 0 },
+  free: { rpm: 15, rpd: 250, tpm: 250_000, tpd: 0, monthlyUsd: DEFAULT_MONTHLY_USD_QUOTA },
+  tier1: { rpm: 300, rpd: 0, tpm: 1_000_000, tpd: 0, monthlyUsd: DEFAULT_MONTHLY_USD_QUOTA },
+  tier2: { rpm: 1_000, rpd: 0, tpm: 2_000_000, tpd: 0, monthlyUsd: DEFAULT_MONTHLY_USD_QUOTA },
+  tier3: { rpm: 2_000, rpd: 0, tpm: 4_000_000, tpd: 0, monthlyUsd: DEFAULT_MONTHLY_USD_QUOTA },
 }
