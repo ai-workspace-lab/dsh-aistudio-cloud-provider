@@ -30,6 +30,7 @@ test('every tested release is inside the declared range and all dev packages agr
     '0.2.2-alpha.2',
     '0.2.2-alpha.3',
     '0.2.2-rc.1',
+    '0.2.2-rc.5',
   ])
   for (const release of releases) {
     assert.match(release, /^(?:0\.2\.0-rc\.2|0\.2\.1-rc\.\d+|0\.2\.2-(?:alpha|rc)\.\d+)$/)
@@ -40,6 +41,6 @@ test('every tested release is inside the declared range and all dev packages agr
       .filter(([name]) => name.startsWith('@deepseek-ai/dsh'))
       .map(([, value]) => value),
   )
-  assert.deepEqual([...versions], ['0.2.2-rc.1'])
-  assert.ok(releases.includes('0.2.2-rc.1'))
+  assert.deepEqual([...versions], ['0.2.2-rc.5'])
+  assert.ok(releases.includes('0.2.2-rc.5'))
 })

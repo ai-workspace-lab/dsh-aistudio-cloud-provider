@@ -252,7 +252,9 @@ export class AccountQuotaTracker {
       for (const [id, raw] of Object.entries(parsed.accounts)) {
         if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) continue
         const rec = raw as Record<string, unknown>
-        const entry = rollWindows({
+        // Defer window rollover to getOrCreate(keyId, now) so loaded entries preserve
+        // their persisted dayKey/monthKey when evaluated against a caller timestamp.
+        const entry: AccountQuotaCounters = {
           minuteStartMs: typeof rec.minuteStartMs === 'number' ? rec.minuteStartMs : now,
           minuteRequests: typeof rec.minuteRequests === 'number' ? rec.minuteRequests : 0,
           minuteTokens: typeof rec.minuteTokens === 'number' ? rec.minuteTokens : 0,
@@ -263,7 +265,7 @@ export class AccountQuotaTracker {
           monthRequests: typeof rec.monthRequests === 'number' ? rec.monthRequests : 0,
           monthTokens: typeof rec.monthTokens === 'number' ? rec.monthTokens : 0,
           monthUsd: typeof rec.monthUsd === 'number' ? rec.monthUsd : 0,
-        }, now)
+        }
         this.entries.set(id, entry)
       }
     } catch (error) {
