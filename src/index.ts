@@ -19,7 +19,7 @@ import { applyOllamaTuiSettings } from './tui-settings.ts'
 import { createUsageReader } from './usage.ts'
 import { OllamaWebFetchProvider, OllamaWebSearchProvider } from './web.ts'
 
-export const name = '@haitaopanhq/dsh-aistudio-cloud-provider'
+export const name = '@ai-workspace-lab/dsh-aistudio-cloud-provider'
 export const inject = ['llm']
 
 export { Config, resolveConfig }
@@ -173,7 +173,7 @@ export function apply(ctx: Context, config: Config): void {
     })
     webCtx.effect(() => registerPluginUpdater(webCtx, {
       endpoint: '/dsh-aistudio/update',
-      packageName: '@haitaopanhq/dsh-aistudio-cloud-provider',
+      packageName: '@ai-workspace-lab/dsh-aistudio-cloud-provider',
       manifestUrl: new URL('../package.json', import.meta.url),
     }), 'dsh-aistudio-cloud-provider: plugin updater')
   })

@@ -1,4 +1,4 @@
-# 📦 @haitaopanhq/dsh-aistudio-cloud-provider
+# 📦 @ai-workspace-lab/dsh-aistudio-cloud-provider
 
 Google AI Studio (Gemini API) cloud provider plugin for [DeepSeek Harness](https://deepseek-harness.github.io/deepseek-harness/) (`dsh`), forked and adapted from `dsh-nvidia-cloud-provider` into an independent, compliant plugin.
 
@@ -17,7 +17,7 @@ It registers the **`google-aistudio`** provider route, connecting DeepSeek Harne
 ### 1. Install
 
 ```bash
-dsh plugin add github:haitaopanhq/dsh-aistudio-cloud-provider
+dsh plugin add github:ai-workspace-lab/dsh-aistudio-cloud-provider
 ```
 
 ### 2. Configure
@@ -26,7 +26,7 @@ Add to your `cordis.patch.yml`:
 
 ```yaml
 - id: llm-google-aistudio
-  name: "@haitaopanhq/dsh-aistudio-cloud-provider"
+  name: "@ai-workspace-lab/dsh-aistudio-cloud-provider"
   config:
     apiKeyEnv: GEMINI_API_KEY
     defaultAccountTier: free

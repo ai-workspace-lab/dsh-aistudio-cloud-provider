@@ -211,7 +211,7 @@ test('serves a stale catalog immediately and refreshes it in the background', as
 test('HTTP failures map to the harness taxonomy', () => {
   const headers = new Headers()
   assert.equal(classifyResponseError(401, '{"error":"invalid credentials"}', headers).code, 'INVALID_CREDENTIAL')
-  assert.equal(classifyResponseError(404, '{"error":"model not found"}', headers).code, 'UNSUPPORTED_MODEL')
+  assert.equal(classifyResponseError(404, '{"error":"model not found"}', headers).code, 'MODEL_UNSUPPORTED')
   assert.equal(classifyResponseError(402, '{"error":"payment required"}', headers).code, 'QUOTA')
   assert.equal(
     classifyResponseError(403, '{"error":"insufficient credits for this model"}', headers).code,
@@ -230,10 +230,10 @@ test('HTTP failures map to the harness taxonomy', () => {
   )
   assert.equal(
     classifyResponseError(400, '{"error":"this model does not support images"}', headers).code,
-    'UNSUPPORTED_MODEL',
+    'MODEL_UNSUPPORTED',
   )
   const tooLarge = classifyResponseError(413, '{"error":"request body too large"}', headers)
-  assert.equal(tooLarge.code, 'PROVIDER_HTTP_ERROR')
+  assert.equal(tooLarge.code, 'INVALID_REQUEST')
   assert.match(tooLarge.message, /too large/i)
 })
 

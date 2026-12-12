@@ -6,6 +6,6 @@
 # node_modules. Quote it: an unquoted YAML scalar starting with `@` fails.
 - insert:
     - id: llm-google-aistudio
-      name: "@haitaopanhq/dsh-aistudio-cloud-provider"
+      name: "@ai-workspace-lab/dsh-aistudio-cloud-provider"
       config:
         apiKeyEnv: GEMINI_API_KEY

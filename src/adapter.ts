@@ -337,7 +337,7 @@ export class OllamaCloudAdapter extends LlmAdapter {
             this.markModelCooldown(
               entry.key,
               options.model,
-              error.code === 'UNSUPPORTED_MODEL' ? 'model-unsupported' : 'model-quota',
+              error.code === 'MODEL_UNSUPPORTED' ? 'model-unsupported' : 'model-quota',
             )
             responseFailure = true
             if (canRotate) continue
@@ -417,7 +417,7 @@ export class OllamaCloudAdapter extends LlmAdapter {
           this.markModelCooldown(
             entry.key,
             options.model,
-            classified.code === 'UNSUPPORTED_MODEL' ? 'model-unsupported' : 'model-quota',
+            classified.code === 'MODEL_UNSUPPORTED' ? 'model-unsupported' : 'model-quota',
           )
           if (!canRotate) throw classified
           continue
@@ -691,7 +691,7 @@ export class OllamaCloudAdapter extends LlmAdapter {
    * Only account-wide quota, credential and rate-limit responses cool the key.
    */
   private modelScoped(error: LlmError): boolean {
-    if (error.code === 'UNSUPPORTED_MODEL') return true
+    if (error.code === 'MODEL_UNSUPPORTED') return true
     if (error.code !== 'QUOTA') return false
     const detail = error.message.toLowerCase()
     return detail.includes('model')
